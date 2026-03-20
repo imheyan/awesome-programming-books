@@ -64,7 +64,8 @@ public class DbTransactionMessageStorage implements TransactionMessageStorage {
                     }
                 }
                 if (inserted.size() < messages.size()) {
-                    // ??????????????????“??????????”???
+                    // Some JDBC drivers do not return all generated keys for batch inserts.
+                    // Fallback to retry-only records (id = -1), so scan task can resend later.
                     for (int i = inserted.size(); i < messages.size(); i++) {
                         NewTransactionMessage source = messages.get(i);
                         inserted.add(new TransactionMessageRecord(-1L, source.getBiz(), source.getMessage(), null, null));
